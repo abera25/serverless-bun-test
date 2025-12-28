@@ -1,0 +1,83 @@
+service: bun-lambda-demo
+
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: provided.al2023
+  architecture: arm64
+  region: eu-west-3
+  memorySize: 256
+  logRetentionInDays: 14
+  timeout: 10
+  stage: ${opt:stage, 'dev'}
+  versionFunctions: false
+
+  environment:
+    NODE_ENV: production
+    TABLE_NAME: !Ref ItemsTable
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+          Resource: !GetAtt ItemsTable.Arn
+
+package:
+  individually: true
+
+plugins:
+  - "@serverless-bun/layer"
+
+custom:
+  bun:
+    arch: aarch64
+    release: latest
+
+functions:
+  # Bun runtime (layer ajouté automatiquement par le plugin)
+  helloBun:
+    handler: index.fetch
+    description: "Hello World - Bun runtime"
+    package:
+      artifact: dist/functions/hello.zip
+
+  # Node.js runtime (pour comparer)
+  helloNode:
+    runtime: nodejs20.x
+    handler: index.handler
+    description: "Hello World - Node.js runtime"
+    package:
+      artifact: dist/functions/hello-node.zip
+
+  # DynamoDB - Get item (Bun)
+  getItem:
+    handler: index.fetch
+    description: "Get item from DynamoDB - Bun runtime"
+    package:
+      artifact: dist/functions/get-item.zip
+
+  # DynamoDB - Create item (Bun)
+  createItem:
+    handler: index.fetch
+    description: "Create item in DynamoDB - Bun runtime"
+    package:
+      artifact: dist/functions/create-item.zip
+
+resources:
+  Resources:
+    ItemsTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Delete
+      Properties:
+        TableName: ${self:service}-items-${self:provider.stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH

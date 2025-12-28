@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+bun.lock
+
+# Build output
+dist/
+out/
+*.tgz
+
+# Serverless
+.serverless/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+*.lcov
+
+# Cache
+.cache/
+*.tsbuildinfo
+.eslintcache
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# AWS
+.aws-sam/
+samconfig.toml
+bun-lambda-layer.zip
